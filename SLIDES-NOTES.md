@@ -98,6 +98,20 @@ It keeps only three things:
 
 ---
 
+## Video plan (Udemy course, 27/167 done on 2026-12-18)
+
+Don't watch the whole course (23.5 h): you already did most of it as labs. Watch at **1.5×**, only the following videos, then do the quiz right away.
+
+| Block | Videos | Time at 1.5× | Then |
+|---|---|---|---|
+| **A — D8 (biggest gap)** | 127 auth & tokens · 128 HCP workspaces · 130 execution modes · 134 projects · 136 variable sets · 138 teams & permissions · 139 private registry · 140–141 Sentinel & OPA · 142 additional features (health, run triggers, change requests, explorer) | ~80 min | **Quiz 12** |
+| **B — other gaps** | 21 core components · 36 validate · 66 remote state (`use_lockfile`) · 108 lifecycle (`replace_triggered_by`) · 111 the 4 validations · 119 ephemeral & write-only · 122 debugging | ~50 min | **Quizzes 9, 10, 11** + `DRILL-SLIDES.md` |
+| **C — new questions** | no video | — | **Quizzes 3 to 8** (questions you have never seen) |
+| **D — final review** | 145–153 objective reviews (one per domain) | ~70 min | the misses of A–C |
+| **E — mock** | — | 60 min | **Practice Exam #1**, exam conditions, then book/take the exam |
+
+Skip: 10–15 (install, cloud credentials), all "Lightboard" videos, demos and Udemy labs for topics already done in labs 01–16 (they need AWS/Azure and UB Pro anyway), sections 42–106 except the quizzes.
+
 ## 3. One page: commands, flags, env vars (cheat sheet + your traps)
 
 | You want to… | Command / flag | Your trap |
