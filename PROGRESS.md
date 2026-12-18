@@ -95,6 +95,7 @@
 
 ## To review
 
+- **2026-12-18 — course slides integrated:** `SLIDES-NOTES.md` (what the Krausen 004 slides teach that was never drilled, slide mistakes, one-page command sheet) + `DRILL-SLIDES.md` (20 Q). Biggest gap = **D8**: token types, Local mode ignores workspace vars, projects, variable set precedence, OPA 2 levels, health assessments, run triggers (20 sources). Also new: S3 `use_lockfile`, `replace_triggered_by`, order of the 4 validations. **Exam still not booked** — check the extra-time option for non-native speakers on the booking form.
 - **Next session (2026-12-15): review the 13 misses of Whizlabs Practice Test 2**, exam-relevant first: Q33 name vs address · Q34 login before init · Q35 `init` creates the lock file · Q49 `init` installs any provider · Q54 `count` scales · Q59 `state rm` + `import` · Q26 `-parallelism` = 10 · Q4 `providers schema -json`; then lab `17-init` (prepared, not done). True/False: a simple, correct-sounding statement is usually True (3 misses on 2026-12-13, 7 on 2026-12-05, all answered False).
 - **Domain 2 – Terraform fundamentals:** no hands-on experience yet (self-assessment, 2026-10-20).
 - **Domain 3 – Core workflow:** same.
