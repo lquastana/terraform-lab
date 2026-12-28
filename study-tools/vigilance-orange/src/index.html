@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vigilance orange</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3 30 28H2z' fill='%23f08a24'/><path d='M16 12v8M16 23.500v.5' stroke='%231d2b36' stroke-width='3' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="jeu.css">
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<main id="poste">
+  <header id="barre"></header>
+  <div id="corps">
+    <nav id="dock"></nav>
+    <section id="vues"><div id="v-messages" class="vue"></div><div id="v-atelier" class="vue"></div><div id="v-navigateur" class="vue"></div></section>
+    <aside id="mission"></aside>
+  </div>
+  <div id="toasts" aria-live="polite"></div>
+</main>
+<div id="pied"></div>
+<div id="dialogue" hidden></div>
+<div id="voile" hidden></div>
+<div id="bandeau" role="alert" hidden></div>
+<script type="module" src="jeu.js"></script>
+</body>
+</html>

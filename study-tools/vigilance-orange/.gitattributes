@@ -1,0 +1,5 @@
+* text eol=lf
+*.cmd text eol=crlf
+*.ogg binary
+*.png binary
+*.mp3 binary

@@ -21,3 +21,7 @@ python3 -m http.server 8791 --directory study-tools
 - **Nothing is sent anywhere.** Answers, scores and saved games stay in your browser (`localStorage`).
 - **Fonts.** The pages load their fonts from Google Fonts. Offline, they fall back to system fonts and still work.
 - **Questions.** Every question was written from the official exam objectives and from my own mistakes. None comes from a real exam.
+
+## Vigilance orange
+
+[`vigilance-orange/`](vigilance-orange/) is a bigger one: a day of ops in the first person, in English, where the `terraform` you type is the real binary and everything around it (company, providers, HCP Terraform, Vault) is simulated locally. Nine hours of game, 37 exam objectives, no quiz. It needs Windows with WSL and has to be built once (Node.js and Go): see its [README](vigilance-orange/README.md).

@@ -1,0 +1,6 @@
+bin/
+node_modules/
+serveur/ecran/
+*.log
+captures/
+journaux/
