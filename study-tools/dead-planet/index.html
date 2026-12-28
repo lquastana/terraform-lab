@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La planète morte</title>
+<meta name="claude:search" content="An animated top-down puzzle adventure set on a dead grey planet. A stranded astronaut and a small flying robot explore freely and solve ten hands-on puzzles covering the eight domains of the Terraform Associate 004 exam: cables, versions, tanks, drift, modules, seals, locks, imports, policies. Air, water and forest return as the world turns green. Story, notebook, two endings, music, keyboard or touch. Zelda-like, puzzle game, learning game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Roboto+Mono:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--nuit:#17242e;--creme:#f3ede1;--orange:#f2643d;--menthe:#7ff0d2;--gris:#c9c3ba}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--nuit);color:var(--creme);font:500 18px/1.4 Fredoka,"Trebuchet MS",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}p,h1,h2{margin:0}h1,h2{font-weight:700;line-height:1.02;text-wrap:balance}
+button{font:600 18px/1.2 Fredoka,"Trebuchet MS",sans-serif;color:var(--creme);background:#17242ee0;border:2px solid #f3ede150;border-radius:14px;min-height:46px;padding:9px 20px;cursor:pointer;touch-action:manipulation}
+button.p{background:var(--orange);border-color:var(--orange);color:#1c1014}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#hud{position:fixed;inset:0;pointer-events:none}
+#hg{position:absolute;left:16px;top:14px;display:grid;gap:8px;justify-items:start}#pv{display:flex;gap:4px}#pv svg{width:27px;height:25px}
+#ox{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}#ox div{width:120px;height:11px;border-radius:6px;background:#17242ec0;overflow:hidden}#ox i{display:block;height:100%;background:var(--menthe);transform-origin:left}
+#hud,#titre{text-shadow:0 1px 4px #17101ab0}
+#but{position:absolute;top:14px;left:50%;transform:translateX(-50%);max-width:min(46vw,520px);background:#17242ed0;border-radius:14px;padding:7px 16px;font-size:17px;text-align:center;text-shadow:none}
+#hd{position:absolute;right:14px;top:12px;display:flex;gap:8px}#hd button{pointer-events:auto;width:46px;padding:0;display:grid;place-items:center}#hd svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#lieu{position:absolute;top:24%;left:0;right:0;text-align:center;font-size:clamp(32px,6vw,60px);font-weight:700;line-height:1.05;opacity:0;transition:opacity .6s;padding:0 16px}#lieu.on{opacity:1}#lieu small{display:block;font-size:19px;font-weight:500;margin-top:6px}
+#tac button{position:absolute;pointer-events:auto;border-radius:50%;width:74px;height:74px;padding:0;background:#17242e90;display:grid;place-items:center;font-size:15px;touch-action:none}
+#bt{right:26px;bottom:44px;width:88px!important;height:88px!important}#br{right:126px;bottom:26px}#bi{right:36px;bottom:148px}#bi.on{background:var(--orange);color:#1c1014}
+#manche{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid #f3ede170;background:#17242e50;transform:translate(-50%,-50%)}#manche i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#f3ede1c0}
+#dlg{position:fixed;left:50%;bottom:max(16px,2vh);transform:translateX(-50%);width:min(820px,calc(100% - 24px));background:var(--nuit);border:3px solid var(--creme);border-radius:22px;padding:14px 18px 14px 118px;min-height:122px;display:grid;align-content:start;gap:4px;cursor:pointer}
+#dlg canvas{position:absolute;left:14px;top:14px;width:90px;height:90px;border-radius:16px;background:#3f5561}#dlg b{color:var(--menthe);font-weight:700}#dlg p{font-size:20px;line-height:1.35;min-height:54px;white-space:pre-line}#dlg .n{position:absolute;right:16px;bottom:6px;font-size:15px;color:var(--gris)}
+#dlg .ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pan{position:fixed;inset:0;margin:auto;width:min(720px,calc(100% - 24px));height:fit-content;max-height:calc(100% - 20px);overflow-y:auto;background:var(--nuit);border:3px solid var(--creme);border-radius:22px;padding:18px 22px}.pan h2{font-size:28px}.pan .b{margin-top:14px}
+#pres{font-weight:700;font-size:20px;margin-top:4px}#plignes{display:grid;gap:5px;margin-top:10px;background:#0f191f;border-radius:12px;padding:12px 14px;font:500 16px/1.4 "Roboto Mono",Consolas,monospace}#plignes div{display:grid;grid-template-columns:42px minmax(0,1fr)}.v b{color:#7ff0d2}.r b,.r span{color:#ff9d8e}.j b{color:#ffc93c}.m b{color:#85b7eb}.g{color:#c9c3ba}#pind{margin-top:10px;color:#ffdc8a;font-size:18px}#pind:empty{display:none}
+#pvoulu{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}#pvoulu [aria-pressed=true]{background:#ffd45e;color:#1c1014;border-color:#ffd45e}button:disabled{opacity:.45;cursor:default}
+#cpages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}#cpages article{background:var(--creme);color:#2a2024;border-radius:12px;padding:12px 14px}#cpages .vide{background:none;border:2px dashed #f3ede150;color:var(--gris);display:grid;place-items:center;min-height:70px;text-align:center}#cpages small{font-size:14px;color:#8a3d22}#cpages h3{margin:0;font-size:20px;line-height:1.2}#cpages p{font-size:16px;margin:4px 0 8px}#cpages pre{margin:0;overflow-x:auto;background:var(--nuit);color:#d6fffb;border-radius:8px;padding:9px 11px;font:500 13px/1.45 "Roboto Mono",Consolas,monospace}#carnet{width:min(900px,calc(100% - 24px))}#bcarnet.neuf{background:var(--orange);color:#1c1014}
+#but small{display:block;font-size:14px;color:var(--menthe);font-weight:600;line-height:1.2}
+#carte{position:fixed;inset:0;background:#10191fee;display:grid;place-items:center;align-content:center;gap:12px;padding:14px}#carte canvas{width:min(94vw,calc((100vh - 110px)*1.25));border-radius:14px;image-rendering:auto}
+#titre{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(18px,6vh,64px) max(6vw,18px)}#titre h1{font-size:clamp(50px,11vw,132px)}#titre h1+p{font-size:clamp(18px,2.2vw,24px);max-width:26em;margin-top:14px}
+.b{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}#titre .p{font-size:22px;padding:13px 30px}#aide{font-size:16px;max-width:46em}
+#recit{position:fixed;left:0;right:0;bottom:9%;text-align:center;padding:0 24px;font-size:clamp(20px,2.6vw,30px);font-weight:600;text-wrap:balance;text-shadow:0 2px 8px #000;pointer-events:none}
+#fin{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:24px;text-shadow:0 2px 10px #000}#fin h2{font-size:clamp(38px,8vw,86px)}#fin p{max-width:34em;font-size:20px}
+kbd{font:700 14px/1 Fredoka,sans-serif;background:var(--creme);color:var(--nuit);border-radius:6px;padding:3px 7px;text-shadow:none}
+@media(max-width:760px){#cpages{grid-template-columns:minmax(0,1fr)}.pan{padding:14px}#plignes{font-size:14px}#hd button{width:44px}#hd #bplein{display:none}#pv svg{width:22px}#pv{gap:1px}#but{top:auto;left:16px;right:16px;transform:none;top:112px;max-width:none;top:66px;width:fit-content;font-size:16px;text-align:left}#ox div{width:84px}#dlg{padding-left:88px}#dlg canvas{width:62px;height:62px}#dlg p{font-size:18px}}
+@media(max-height:460px){#dlg{min-height:96px;padding-block:9px}#dlg p{font-size:18px;min-height:48px}#titre{padding-block:16px}#titre h1{font-size:54px}#titre h1+p{font-size:17px;margin-top:6px}.b{margin-top:10px}#aide{font-size:14px;max-width:60vw}#but{top:14px;left:50%;right:auto;transform:translateX(-50%);max-width:42vw;font-size:15px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Le jeu, vu de dessus"></canvas>
+<div id="hud" hidden>
+  <div id="hg"><div id="pv" role="img"></div><div id="ox" hidden><i></i></div></div>
+  <div id="but"></div>
+  <div id="hd"><button id="bcarte" aria-label="Carte"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button><button id="bindice" aria-label="Demander un indice à Provi"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.500 1 2.500h6c0-1 .2-1.700 1-2.500A6 6 0 0 0 12 3z"/></svg></button><button id="bcarnet" aria-label="Carnet"><svg viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg></button><button id="bson" aria-label="Couper ou remettre le son"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9q2 3 0 6M20 6q4 6 0 12"/></svg></button><button id="bplein" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+  <div id="lieu"></div>
+  <div id="tac" hidden><div id="manche" hidden><i></i></div><button id="bt">Étoile</button><button id="br">Roulade</button><button id="bi">Agir</button></div>
+</div>
+<div id="recit"></div>
+<section id="dlg" hidden aria-live="polite"><canvas width="180" height="180"></canvas><b></b><p></p><div class="ch"></div><span class="n">Suite</span></section>
+<section id="carte" hidden><canvas width="1000" height="800"></canvas><button id="fcarte" class="p">Revenir au jeu</button></section>
+<section id="plan" class="pan" hidden aria-labelledby="ptit"><h2 id="ptit"></h2><div id="pvoulu" hidden></div><p id="pres"></p><div id="plignes"></div><p id="pind" aria-live="polite"></p><div class="b"><button class="p" id="pappl">Appliquer</button><button id="pnon">Pas encore</button><button id="paide">Un indice</button><button id="pvide">Tout remettre</button></div></section>
+<section id="carnet" class="pan" hidden><h2></h2><div id="cpages"></div><button class="p" id="fcarnet">Refermer</button></section>
+<main id="titre"><div><h1>La planète morte</h1><p>Quelqu'un l'a rendue vivante avant toi. Puis quelqu'un a tout effacé.</p><div class="b"><button class="p" id="go">Commencer</button><button id="cont" hidden>Reprendre ma partie</button></div></div>
+<p id="aide"><kbd>Z Q S D</kbd> ou flèches pour marcher, <kbd>E</kbd> pour agir, prendre et poser, <kbd>H</kbd> pour un indice de Provi, <kbd>C</kbd> pour la carte, <kbd>Maj</kbd> pour rouler, <kbd>Espace</kbd> pour éloigner une Dérive. Sur téléphone, les commandes apparaissent à l'écran.</p></main>
+<section id="fin" hidden></section>
+<script src="monde.js"></script><script src="dessin.js"></script><script src="enigmes.js"></script><script src="son.js"></script><script src="jeu.js"></script>
+</body>
+</html>

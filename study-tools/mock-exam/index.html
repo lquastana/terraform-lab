@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Examen blanc Terraform</title>
+<meta name="claude:search" content="Examen blanc Terraform Associate 004 : 50 questions en anglais, 60 minutes, réponses uniques, multiples, vrai ou faux, et code à lire. On répond, on marque ses doutes, on rend sa copie, puis on lit sa note par domaine et la correction expliquée en français. Page sobre à une colonne, claire ou sombre. Autres noms : mock exam, practice test, QCM chronométré.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap">
+<style>
+
+:root { color-scheme: light dark;
+  --fond: light-dark(#f4f6f8,#0e1216); --carte: light-dark(#ffffff,#161c22); --filet: light-dark(#dde2e7,#2a3138); --contour: light-dark(#7e8994,#3a434c);
+  --encre: light-dark(#0e1216,#e9ecef); --encre-2: light-dark(#3a434c,#b9c0c7); --encre-3: light-dark(#56606b,#9aa4ae); --encre-4: light-dark(#66707b,#7e8994);
+  --ambre: light-dark(#8f5e00,#f0b43c); --maquis: light-dark(#1c7556,#5dcaa5); --mer: light-dark(#2563a6,#85b7eb); --corail: light-dark(#b3343a,#f09595);
+  --encre-code: light-dark(#1d4f80,#cfe3f7); --sur-encre: light-dark(#ffffff,#0e1216);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+:root[data-theme=light] { color-scheme: light } :root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box; min-width: 0 }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--fond); color: var(--encre); font: 16px/1.5 Inter, system-ui, "Segoe UI", sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased }
+h1, h2, h3, p, ul, fieldset { margin: 0; padding: 0; border: 0 }
+main { max-width: 45rem; margin: 0 auto; padding: 32px 20px 80px }
+section { display: grid; gap: 24px }
+h1 { font-size: 28px; line-height: 1.2; font-weight: 400 }
+h2 { font-size: 20px; line-height: 1.35; font-weight: 400 }
+h1:focus, h2:focus { outline: none }
+:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px }
+.lib { font-size: 14px; color: var(--encre-3) }
+.num { font-variant-numeric: tabular-nums }
+.ambre { color: var(--ambre) } .maquis { color: var(--maquis) } .corail { color: var(--corail) }
+button { font: inherit; min-height: 44px; padding: 10px 18px; border-radius: 12px; border: 1px solid var(--contour); background: transparent; color: var(--encre-2); cursor: pointer }
+button.main { background: var(--encre); border-color: var(--encre); color: var(--sur-encre); font-weight: 600 }
+button:disabled { opacity: .45; cursor: default }
+button[aria-pressed=true] { border-color: var(--encre); color: var(--encre); font-weight: 600 }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center }
+.row .end { margin-left: auto }
+.big { display: flex; flex-wrap: wrap; gap: 12px 40px }
+.big b { display: block; font-size: 56px; line-height: 1; font-weight: 250; letter-spacing: -.01em; white-space: nowrap }
+.big b small { font-size: .5em; font-weight: 400; color: var(--encre-3) }
+.rules { display: grid; gap: 10px; padding-left: 20px; color: var(--encre-2) }
+#bar { position: sticky; top: 0; z-index: 2; background: var(--fond); border-bottom: 1px solid var(--filet) }
+#bar div { max-width: 45rem; margin: 0 auto; padding: 8px 20px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center }
+#clock { margin-left: auto }
+#b-reset { padding: 8px 14px; font-size: 14px }
+#sure p { flex: 1 1 240px }
+#clock { font-size: 20px; font-weight: 500 }
+pre { margin: 0; overflow-x: auto; background: var(--carte); border: 1px solid var(--filet); border-radius: 12px; padding: 16px; font: 14px/1.55 var(--mono); color: var(--encre-code) }
+.mono { font-family: var(--mono); font-size: 15px; overflow-wrap: anywhere }
+fieldset { display: grid; gap: 8px }
+legend { padding: 0 0 12px; color: var(--encre-3); font-size: 14px }
+label.o { display: flex; gap: 14px; align-items: flex-start; min-height: 48px; padding: 11px 14px; background: var(--carte); border: 1px solid var(--filet); border-radius: 12px; cursor: pointer }
+label.o:hover { border-color: var(--contour) }
+label.o:has(:checked) { border-color: var(--encre); box-shadow: inset 0 0 0 1px var(--encre) }
+label.o:has(:focus-visible) { outline: 2px solid var(--encre); outline-offset: 2px }
+label.o input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--encre); outline: none }
+.map { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px }
+.map button { padding: 0; border-radius: 5px; font-size: 14px; position: relative; border-color: var(--filet); color: var(--encre-3) }
+.map .done { background: var(--carte); border-color: var(--encre-3); color: var(--encre); font-weight: 600 }
+.map .flag::after { content: "?"; position: absolute; top: 1px; right: 5px; font-size: 13px; font-weight: 700; color: var(--ambre) }
+.map [aria-current] { box-shadow: inset 0 -3px 0 var(--encre) }
+.doms { display: grid; gap: 14px }
+.dom { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 12px }
+.dom i { grid-column: 1/-1; height: 8px; border-radius: 999px; background: var(--filet); overflow: hidden }
+.dom i::before { content: ""; display: block; height: 100%; width: var(--p); background: var(--encre) }
+#list { display: grid }
+article { display: grid; gap: 14px; padding: 28px 0; border-top: 1px solid var(--filet) }
+article h3 { font-size: 16px; line-height: 1.5; font-weight: 600 }
+article ul { list-style: none; display: grid; gap: 8px }
+article li { display: grid; grid-template-columns: 14px minmax(0,1fr); gap: 2px 12px; color: var(--encre-3) }
+article li.k { color: var(--encre) }
+article li::before { content: ""; width: 12px; height: 12px; margin-top: 6px; border-radius: 999px; border: 2px solid var(--filet) }
+article li.ok::before { background: var(--maquis); border-color: var(--maquis) }
+article li.ko::before { border-color: var(--corail); background: linear-gradient(45deg, transparent 42%, var(--corail) 42% 58%, transparent 58%) }
+article li em { grid-column: 2; font-style: normal; font-size: 14px }
+textarea { width: 100%; height: 180px; font: 14px/1.5 var(--mono); background: var(--carte); color: var(--encre); border: 1px solid var(--contour); border-radius: 12px; padding: 12px }
+@media (max-width: 480px) { .big b { font-size: 44px } .row .main { flex: 1 } #clock span { display: none } }
+</style>
+</head>
+<body>
+<header id="bar" hidden><div><span id="where" class="num"></span><span id="clock" class="num" role="timer"></span><button id="b-reset" aria-expanded="false" aria-controls="sure">Réinitialiser</button></div>
+<div id="sure" hidden><p>Tout effacer ? Tes réponses et le chrono repartent de zéro.</p><button id="b-no">Annuler</button><button id="b-yes" class="main">Oui, tout effacer</button></div></header>
+<main>
+<section id="s-start">
+  <h1 id="h-start" tabindex="-1">Examen blanc Terraform Associate 004</h1>
+  <div class="big num"><p><b>50</b><span class="lib">questions, en anglais</span></p><p><b>60<small> min</small></b><span class="lib">sans pause</span></p></div>
+  <ul class="rules">
+    <li>Sans notes, sans terminal, dans le calme, comme lundi.</li>
+    <li>Certaines questions demandent 2 ou 3 réponses. Le nombre est écrit, et il faut toutes les bonnes pour avoir le point.</li>
+    <li>Lis la dernière phrase d'abord : c'est elle qui pose la question. Puis reviens au contexte.</li>
+    <li>Un doute ? Réponds quand même, marque la question et reviens-y à la fin.</li>
+    <li>Prends toute l'heure. Le temps qui reste sert à relire.</li>
+  </ul>
+  <p class="lib">Le chrono part quand tu appuies et continue si tu fermes la page. Tes réponses restent dans ce navigateur : fais tout sur le même appareil. Questions écrites pour toi à partir des objectifs officiels, pas de vraies questions d'examen.</p>
+  <div class="row"><button class="main" id="b-start">Commencer l'examen</button></div>
+</section>
+
+<section id="s-q" hidden>
+  <h2 id="h-q" tabindex="-1"></h2>
+  <pre id="code" tabindex="0" aria-label="Code de la question"></pre>
+  <fieldset id="opts"></fieldset>
+  <div class="row"><button id="b-prev">Précédente</button><button id="b-flag" aria-pressed="false">À revoir</button><button class="main end" id="b-next">Suivante</button></div>
+  <div class="map" id="map-q" role="group" aria-label="Toutes les questions"></div>
+  <p class="lib">Fond clair et chiffre gras : répondue. Point d'interrogation : à revoir.</p>
+</section>
+
+<section id="s-end" hidden>
+  <h1 id="h-end" tabindex="-1">Avant de rendre ta copie</h1>
+  <p id="left"></p>
+  <div class="map" id="map-end" role="group" aria-label="Toutes les questions"></div>
+  <div class="row"><button id="b-back">Revenir aux questions</button><button class="main end" id="b-submit">Rendre ma copie</button></div>
+</section>
+
+<section id="s-res" hidden>
+  <h1 id="h-res" tabindex="-1">Ta copie</h1>
+  <div class="big num" id="score"></div>
+  <p id="verdict"></p>
+  <div class="row"><button class="main" id="b-copy">Copier le bilan pour le coach</button><span class="lib" id="copied" role="status"></span></div>
+  <textarea id="txt" readonly hidden aria-label="Bilan à copier"></textarea>
+  <h2>Par domaine</h2>
+  <div class="doms" id="doms"></div>
+  <h2>Correction</h2>
+  <div class="row"><button id="f-bad" aria-pressed="true"></button><button id="f-all" aria-pressed="false">Toutes (50)</button></div>
+  <div id="list"></div>
+</section>
+</main>
+<script>
+{
+const Q = [{"d": 4, "q": "You need the list of the names of the public servers only, here web and api. Which expression gives it?", "c": "locals {\n  servers = {\n    web = { public = true }\n    db  = { public = false }\n    api = { public = true }\n  }\n}", "o": ["{for k, v in local.servers : k => v.public}", "[for k, v in local.servers : k if v.public]", "[for k, v in local.servers : v if k.public]", "local.servers[*].public"], "r": [1], "w": "Sur une map, k est la clé (le nom) et v la valeur (l'objet). On rend k, et on filtre sur v.public. Les crochets font une liste, les accolades feraient une map."}, {"d": 2, "q": "You start a new project with the constraint below. There is no lock file yet. The registry offers versions 4.9.0, 5.0.0, 5.4.2 and 6.1.0 of this provider. Which version does terraform init install?", "c": "terraform {\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"\n      version = \"~> 5.0\"\n    }\n  }\n}", "o": ["5.0.0", "5.4.2", "4.9.0", "6.1.0"], "r": [1], "w": "~> 5.0 veut dire : au moins 5.0, et moins de 6.0. Sans lock file, init prend la plus récente dans cette plage, donc 5.4.2. Il la note ensuite dans le lock file."}, {"d": 6, "q": "Your subnets were created with count. You now use for_each, with the zone as the key. You add the block below for the first subnet. What is it for?", "c": "moved {\n  from = aws_subnet.app[0]\n  to   = aws_subnet.app[\"a\"]\n}", "o": ["To keep the existing subnet under its new address", "To move the subnet to another network", "To create a copy of the subnet in zone a", "To destroy the old subnet before the new one is created in zone a"], "r": [0], "w": "Passer de count à for_each change les adresses : [0] devient [\"a\"]. Sans bloc moved, Terraform détruirait et recréerait chaque subnet. Il faut un bloc par instance."}, {"d": 5, "q": "You replace the source of a module: it was a local directory, it is now a module of the public registry. terraform plan answers that the source of the module has changed, and stops. What do you run?", "c": "", "o": ["terraform init", "terraform state mv", "terraform validate", "terraform apply -refresh-only"], "r": [0], "w": "Toute nouvelle source de module, ou nouvelle version, demande un init : il télécharge le module dans .terraform/modules."}, {"d": 4, "q": "Your module contains the variable below. Which statements are true?", "c": "variable \"env\" {\n  type = string\n  validation {\n    condition     = contains([\"dev\", \"prod\"], var.env)\n    error_message = \"Use dev or prod.\"\n  }\n}", "o": ["A run with env = \"test\" shows a warning and goes on", "Terraform replaces a wrong value with \"dev\"", "env is \"dev\" when no value is given", "A run with env = \"test\" stops with an error", "A value must be given, because there is no default"], "r": [3, 4], "w": "Une validation fausse est une erreur, jamais un avertissement. Et sans default, la variable est obligatoire : la liste de contains sert à vérifier, pas à proposer une valeur."}, {"d": 5, "q": "A module can call other modules.", "c": "", "o": ["True", "False"], "r": [0], "w": "Vrai. On parle de modules imbriqués. En pratique, on garde peu de niveaux : une structure plate se relit mieux."}, {"d": 2, "q": "What does Terraform use its state for?", "c": "", "o": ["To link each resource in the code to a real object", "To store the provider plugins", "To keep the history of every command", "To keep metadata, such as the dependencies between resources", "To keep a copy of the .tf files"], "r": [0, 3], "w": "Le state relie le code au réel et garde des métadonnées. Les plugins sont dans .terraform, l'historique et le code sont dans Git."}, {"d": 4, "q": "An autoscaling system changes the number of servers of a group all day long. Each terraform apply puts the number back to the value in the code. Terraform must still manage all the other settings of the group. What do you add?", "c": "", "o": ["ignore_changes = [desired_capacity] in the lifecycle block", "A removed block for the group, with destroy = false in its lifecycle", "The flag -refresh=false on every run", "prevent_destroy = true in the lifecycle block"], "r": [0], "w": "ignore_changes laisse un attribut vivre sa vie et gère le reste. -refresh=false cacherait toutes les dérives, et un bloc removed abandonnerait tout le groupe."}, {"d": 3, "q": "The three blocks below are written in this order in the same file. In which order does Terraform create the objects?", "c": "resource \"aws_instance\" \"web\" {\n  ami       = var.ami\n  subnet_id = aws_subnet.app.id\n}\nresource \"aws_subnet\" \"app\" {\n  vpc_id     = aws_vpc.main.id\n  cidr_block = \"10.0.1.0/24\"\n}\nresource \"aws_vpc\" \"main\" {\n  cidr_block = \"10.0.0.0/16\"\n}", "o": ["The instance, then the subnet, then the VPC", "In alphabetical order of their types", "The VPC, then the subnet, then the instance", "All three at the same time"], "r": [2], "w": "Terraform suit les références, pas l'ordre du fichier. L'instance a besoin du subnet, qui a besoin du VPC. Seuls les objets sans lien entre eux sont créés en parallèle."}, {"d": 6, "q": "Last night, the support team increased a disk from 100 to 200 GB in the cloud console, for a good reason. The code still says 100. The new size must stay. What do you do?", "c": "", "o": ["Remove the disk from the state with terraform state rm", "Run terraform apply at once with the current code, to update the state", "Write 200 in the code, then check that the plan shows no changes", "Run terraform apply with -replace on the disk"], "r": [2], "w": "Le changement manuel est le bon : on met le code d'accord avec la réalité, et le plan sert de preuve. Un apply avec l'ancien code voudrait revenir à 100."}, {"d": 8, "q": "Your organization starts to use the private registry of HCP Terraform. Which statements are true?", "c": "", "o": ["Modules can be published from a Git repository, with version tags", "Only the owners team can use its modules", "It holds the state of each workspace", "It can also hold providers", "Its modules are also copied to the public registry"], "r": [0, 3], "w": "Le registre privé range des modules et des providers, versionnés, pour toute l'organisation. La source commence par app.terraform.io. Le state est dans les workspaces."}, {"d": 3, "q": "You have just written a configuration in an empty directory. Your credentials are ready. Which commands do you need, at the very least, to create the infrastructure?", "c": "", "o": ["terraform init", "terraform apply", "terraform validate", "terraform plan", "terraform fmt"], "r": [0, 1], "w": "init installe les providers, apply calcule un plan, le montre et l'exécute après ton accord. validate, fmt et plan sont de bonnes habitudes, pas des étapes obligatoires."}, {"d": 6, "q": "A team of six people moves its state from a laptop to a remote backend that supports locking. What does the team gain?", "c": "", "o": ["Plans no longer read the real infrastructure", "Everyone works with the same state", "The code no longer needs to be in Git", "Two people cannot write the state at the same time", "Secrets are removed from the state"], "r": [1, 3], "w": "Partage et verrouillage : les deux raisons d'un backend distant. Les secrets restent dans le state, d'où l'importance du chiffrement et des droits d'accès."}, {"d": 4, "q": "The value of a local can be replaced from the command line with -var.", "c": "", "o": ["True", "False"], "r": [1], "w": "Faux. -var ne sert que pour les variables d'entrée. Un local est calculé dans le module et personne ne le change de l'extérieur : pour cela, on déclare une variable."}, {"d": 7, "q": "The server i-0abc was created by hand. The block resource \"aws_instance\" \"web\" already describes it in your code. You decide to use the import command, not an import block. Which command is correct?", "c": "", "o": ["terraform state import aws_instance.web", "terraform import aws_instance.web i-0abc", "terraform import i-0abc aws_instance.web", "terraform import -generate-config-out=web.tf i-0abc"], "r": [1], "w": "L'adresse dans Terraform d'abord, l'identifiant réel ensuite. -generate-config-out n'existe qu'avec terraform plan et un bloc import."}, {"d": 4, "q": "The address below is created only when the environment is public. In this project, var.public is true. An output must give the ID of the address. Which reference is correct?", "c": "resource \"aws_eip\" \"ip\" {\n  count = var.public ? 1 : 0\n}", "o": ["aws_eip.ip[0].id", "aws_eip.ip[\"true\"].id", "aws_eip.ip[1].id", "aws_eip.ip.id"], "r": [0], "w": "Dès qu'il y a count, la ressource devient une liste, même avec une seule instance. La première porte le numéro 0. Quand var.public est faux, la liste est vide : on écrit alors one(aws_eip.ip[*].id)."}, {"d": 8, "q": "Your team creates one HCP Terraform workspace for dev and one for prod. What does each workspace have of its own?", "c": "", "o": ["Its run history", "Its variables", "Its state", "Its organization", "Its own copy of the private registry"], "r": [0, 1, 2], "w": "Un workspace HCP a son state, ses variables, ses droits, ses réglages et son historique de runs. L'organisation et le registre privé sont au-dessus, partagés par tous."}, {"d": 5, "q": "The module below is called with count. Inside the module, an output is named url. How does the root module read the url of the second copy?", "c": "module \"app\" {\n  source = \"./modules/app\"\n  count  = 2\n}", "o": ["module.app[1].url", "app[1].output.url", "module.app.url[1]", "module.app[2].url"], "r": [0], "w": "L'adresse d'abord, le numéro de la copie, puis le nom de l'output. On compte depuis 0, donc la deuxième copie porte le numéro 1."}, {"d": 4, "q": "A variable is marked sensitive = true and its value is used as the password of a database. An output marked sensitive also returns it. Where can someone still read the password in clear text?", "c": "", "o": ["In the result of terraform state list", "In .terraform.lock.hcl", "In the plan displayed in the terminal", "In the state file", "In the result of terraform output -raw"], "r": [3, 4], "w": "sensitive masque l'affichage du plan et de l'apply, rien de plus. Le state garde la valeur, et output -raw l'affiche parce qu'on la demande exprès. state list ne donne que des adresses."}, {"d": 8, "q": "An auditor asks who approved the production change of last Tuesday, and what its plan contained. The project uses HCP Terraform with remote execution. Where do you find the answer?", "c": "", "o": ["In the variable set of the project", "In the file .terraform.lock.hcl", "In the run history of the workspace", "In the result of terraform state list"], "r": [2], "w": "Chaque run garde son plan, ses contrôles, la personne qui l'a approuvé et le résultat. C'est l'un des grands avantages sur un apply lancé d'un laptop."}, {"d": 3, "q": "A test environment lives in its own directory, with its own state. You must delete all of it, but first you want to show the team exactly what will disappear. What do you do?", "c": "", "o": ["Delete the .tf files and the state file, then run terraform init", "Run terraform state rm on each resource", "Run terraform plan -destroy, then terraform destroy", "Run terraform init -destroy, then terraform apply"], "r": [2], "w": "plan -destroy montre la liste sans rien toucher, destroy l'exécute. state rm et la suppression des fichiers laissent les ressources tourner, et facturer, sans que plus personne ne les suive."}, {"d": 7, "q": "Last week you set TF_LOG=DEBUG in your terminal profile to study a bug. The bug is fixed, but every Terraform command still prints hundreds of lines. How do you go back to normal?", "c": "", "o": ["Run terraform init -reconfigure in each of the projects", "Set the variable TF_LOG_PATH to an empty value", "Delete the file crash.log", "Remove the variable TF_LOG from the environment"], "r": [3], "w": "TF_LOG est l'interrupteur : sans lui, plus de logs. TF_LOG_PATH ne dit que où les écrire. Rien de tout cela n'est stocké dans le projet, donc init n'y change rien."}, {"d": 2, "q": "On the public registry, the provider of a monitoring product carries the label Partner. Who writes and maintains it?", "c": "", "o": ["HashiCorp itself, with the same support as its own products", "A company checked by HashiCorp, often the vendor of the product", "Nobody: the label marks a provider that is abandoned", "A volunteer from the community, without any check by HashiCorp"], "r": [1], "w": "Official = HashiCorp. Partner = une entreprise tierce validée par HashiCorp. Community = des particuliers ou des groupes. L'étiquette ne change rien à l'installation."}, {"d": 3, "q": "terraform validate succeeds, but terraform apply fails a few minutes later. Which problems can validate NOT detect?", "c": "", "o": ["A reference to a variable that is not declared", "Cloud credentials that have expired", "A closing brace that is missing", "A required argument that is missing", "A bucket name that is already taken by another company"], "r": [1, 4], "w": "validate travaille sans contacter le cloud : syntaxe, arguments, références, types. Un nom déjà pris ou des identifiants expirés demandent un appel à l'API, donc un plan ou un apply."}, {"d": 4, "q": "A module describes its firewall rules with the variable below. Which value is accepted?", "c": "variable \"rules\" {\n  type = list(object({\n    port = number\n    cidr = string\n  }))\n}", "o": ["{ \"443\" = \"0.0.0.0/0\" }", "{ port = 443, cidr = \"0.0.0.0/0\" }", "[443, \"0.0.0.0/0\"]", "[{ port = 443, cidr = \"0.0.0.0/0\" }]"], "r": [3], "w": "Lis le type de l'extérieur vers l'intérieur : une liste (crochets) d'objets (accolades), chacun avec port et cidr. Même pour une seule règle, il faut les crochets."}, {"d": 1, "q": "Moving an application from AWS to Azure with Terraform means writing new resource blocks, because resource types belong to a provider.", "c": "", "o": ["True", "False"], "r": [0], "w": "Vrai. Le langage et le workflow restent les mêmes, mais aws_instance n'existe que chez AWS. Terraform est multi-cloud, le code n'est pas portable tel quel."}, {"d": 5, "q": "You want to pin your modules with the version argument. For which sources does this argument work?", "c": "", "o": ["terraform-aws-modules/vpc/aws", "app.terraform.io/acme/vpc/aws", "./modules/vpc", "https://example.com/vpc.zip", "git::https://example.com/vpc.git"], "r": [0, 1], "w": "version ne marche qu'avec un registre, public (trois morceaux) ou privé (un nom d'hôte devant). Git se fige avec ?ref=. Un dossier local suit ton propre code."}, {"d": 2, "q": "A provider is a separate program: Terraform Core starts it, and it talks to the API of the platform.", "c": "", "o": ["True", "False"], "r": [0], "w": "Vrai. Core lit le code, calcule le graphe et le plan. Le provider est un plugin à part, qui sait parler à une API. C'est pour cela qu'il faut l'installer avec init."}, {"d": 8, "q": "The security team owns a variable set applied to the whole organization. It sets region = eu-west-3 and is marked as a priority set. The workspace app sets region = eu-west-1. Which value do the runs of app use?", "c": "", "o": ["eu-west-3, because a priority set wins over the workspace", "Neither: the run stops because of the conflict", "eu-west-1, because it was set last", "eu-west-1, because a workspace variable is always more specific"], "r": [0], "w": "Sans priorité, le plus précis gagne, donc le workspace. Avec priority, c'est l'inverse : le set passe devant tout, même devant -var. C'est fait pour imposer une règle."}, {"d": 4, "q": "After each apply, your team wants to verify that the website answers with the code 200. A failure must be reported to the team, but it must never stop the run. What do you write?", "c": "", "o": ["A validation block on the URL variable", "A postcondition on the web server, with a clear error message", "A check block that reads the website with a data source", "A precondition on the web server"], "r": [2], "w": "« Signaler sans bloquer » = check. Il s'exécute à la fin et donne un avertissement. precondition, postcondition et validation arrêtent le run avec une erreur."}, {"d": 6, "q": "Someone runs terraform state rm aws_instance.web, but leaves the resource block in the code. What is true after this command?", "c": "", "o": ["The next plan proposes to create a new server", "The resource block is deleted from the code", "The next plan shows no changes", "The real server is stopped", "The real server keeps running"], "r": [0, 4], "w": "state rm fait oublier l'objet, sans y toucher. Le code demande toujours un serveur, le state n'en connaît plus : le plan veut en créer un deuxième. Il fallait aussi retirer le bloc."}, {"d": 4, "q": "The network team created a VPC in another project. Your configuration contains the block below. What does it do when you run terraform plan?", "c": "data \"aws_vpc\" \"shared\" {\n  tags = {\n    Name = \"shared\"\n  }\n}", "o": ["It marks the VPC to be deleted by terraform destroy", "It imports the VPC into your state, to manage it from now on", "It reads the VPC and gives access to its attributes", "It creates the VPC if it does not exist"], "r": [2], "w": "data lit, resource gère. Terraform ne modifiera et ne détruira jamais cet objet. On l'utilise avec data.aws_vpc.shared.id. S'il n'existe pas, c'est une erreur, pas une création."}, {"d": 3, "q": "Your repository has a main directory and several subdirectories of modules. The pipeline must fail when any .tf file is badly formatted, and it must not change the files. Which command do you use?", "c": "", "o": ["terraform fmt -recursive", "terraform validate", "terraform fmt -check -recursive", "terraform fmt -check"], "r": [2], "w": "-check signale sans réécrire et rend un code d'erreur. -recursive descend dans les sous-dossiers. Il faut les deux. validate vérifie la syntaxe et les types, pas la mise en forme."}, {"d": 4, "q": "In a pipeline, TF_VAR_region is set to eu-west-1. The variable has the default eu-central-1, and the directory contains prod.auto.tfvars with region = \"eu-west-3\". The job runs terraform plan with no flag. Which region is used?", "c": "", "o": ["None: the job stops and asks for a value", "eu-west-3", "eu-central-1", "eu-west-1"], "r": [1], "w": "Du plus faible au plus fort : default, TF_VAR_, terraform.tfvars, *.auto.tfvars, puis -var et -var-file. Le fichier auto est chargé tout seul et bat la variable d'environnement."}, {"d": 6, "q": "With the default local backend, the state file is encrypted on your disk.", "c": "", "o": ["True", "False"], "r": [1], "w": "Faux. terraform.tfstate est un simple fichier JSON, en clair, secrets compris. On ne le met pas dans Git. Un backend distant peut le chiffrer."}, {"d": 4, "q": "Which arguments can you write inside the lifecycle block of a resource?", "c": "", "o": ["count", "create_before_destroy", "ignore_changes", "depends_on", "prevent_destroy"], "r": [1, 2, 4], "w": "lifecycle contient create_before_destroy, prevent_destroy, ignore_changes, replace_triggered_by, precondition et postcondition. depends_on et count s'écrivent directement dans la ressource."}, {"d": 8, "q": "Your company buys a security scanner that has an API. Every plan must be sent to the scanner, and a bad result must stop the run before the apply. What do you configure in HCP Terraform?", "c": "", "o": ["A run trigger that goes from the scanner to the workspace", "An advisory policy", "A health assessment on the workspace", "A run task after the plan, with the mandatory level"], "r": [3], "w": "Outil externe pendant un run = run task. Pour bloquer : niveau mandatory. Un run trigger relie deux workspaces, et une policy advisory ne fait qu'avertir."}, {"d": 4, "q": "A network module cuts a large range into smaller ones with the function cidrsubnet. What does cidrsubnet(\"10.0.0.0/16\", 8, 2) return?", "c": "", "o": ["10.2.0.0/16", "10.0.0.0/18", "10.0.8.0/24", "10.0.2.0/24"], "r": [3], "w": "On ajoute 8 bits au préfixe : /16 devient /24. Puis on prend le réseau numéro 2, en comptant depuis 0 : 10.0.0.0, 10.0.1.0, 10.0.2.0."}, {"d": 6, "q": "The same code is used for dev and prod, with a different state bucket for each. A colleague writes bucket = var.bucket in the backend block, and terraform init fails. What is the right way?", "c": "", "o": ["Leave bucket out of the block and give it with -backend-config", "Set the environment variable TF_VAR_bucket before terraform init", "Use a local value in place of the variable", "Add a default value to the variable"], "r": [0], "w": "Le bloc backend est lu avant les variables : il n'accepte ni var ni local. La configuration partielle complète le bloc au moment du init, par exemple terraform init -backend-config=prod.hcl."}, {"d": 5, "q": "The root module declares the variable region. A child module uses var.region, but the plan fails: this variable is not declared in the child. What is the right fix?", "c": "", "o": ["Declare region in the child and pass it in the module block", "Declare region as a global variable", "Add an output named region to the root module, then run init", "Put the child and the root in the same state"], "r": [0], "w": "Un module enfant n'hérite de rien. Il déclare ses variables, et le parent les remplit : region = var.region dans le bloc module. Les variables globales n'existent pas dans Terraform."}, {"d": 4, "q": "Two user accounts are created with the block below. Which statements are true?", "c": "resource \"aws_iam_user\" \"u\" {\n  for_each = toset([\"ana\", \"ben\"])\n  name     = each.key\n}", "o": ["Adding \"cleo\" recreates the two existing users", "aws_iam_user.u[\"ana\"] is the address of one of them", "aws_iam_user.u[0] is the address of one of them", "each.key and each.value are equal here", "Without toset, the code would work the same way"], "r": [1, 3], "w": "Avec un set, la clé et la valeur sont identiques, et l'adresse porte la clé. Ajouter cleo n'ajoute que cleo. Sans toset, erreur : for_each refuse une liste."}, {"d": 8, "q": "The AWS credentials are stored as environment variables of an HCP Terraform workspace. Your terraform apply works from your laptop, which has no credentials. A colleague then changes the execution mode from Remote to Local, and your apply fails. Why?", "c": "", "o": ["The run now executes on your laptop, without the workspace variables", "The state was moved to your laptop and is empty", "Local mode deletes the variables of the workspace when it is turned on", "Local mode accepts only runs started from Git"], "r": [0], "w": "En Remote, le run tourne chez HCP Terraform, avec les variables du workspace. En Local, il tourne sur ta machine, qui ne les reçoit pas. Le state, lui, reste chez HCP Terraform dans les deux cas."}, {"d": 6, "q": "The project network has its own state and publishes the root output subnet_id. The project app reads this state with a data block named network. Which expression gives the subnet ID in the project app?", "c": "", "o": ["module.network.subnet_id", "data.terraform_remote_state.network.outputs.subnet_id", "terraform_remote_state.network.subnet_id", "data.terraform_remote_state.network.aws_subnet.main.id"], "r": [1], "w": "data, le type, le nom, puis outputs. On ne lit que les outputs racine de l'autre projet, jamais ses ressources. module. ne marche que pour un module appelé dans la même configuration."}, {"d": 1, "q": "A team uses a shell script that calls the cloud CLI to create ten servers. When someone runs the script twice, there are twenty servers. With Terraform, a second apply creates nothing. Which behavior explains the difference?", "c": "", "o": ["Terraform deletes the old servers before each run", "The cloud provider rejects duplicate servers", "Terraform compares the desired state with what already exists", "Terraform refuses to run the same configuration twice in a row"], "r": [2], "w": "C'est l'idempotence, qui vient de l'approche déclarative : tu décris « dix serveurs », Terraform calcule l'écart avec l'existant. Le script, lui, décrit des actions et les refait à chaque fois."}, {"d": 7, "q": "During an incident, you want to look at the state without any risk of changing it. Which commands only read?", "c": "", "o": ["terraform state mv", "terraform state rm", "terraform state list", "terraform show", "terraform state show"], "r": [2, 3, 4], "w": "list, show et pull lisent. mv et rm écrivent dans le state, tout de suite, sans plan. En plein incident, la différence compte."}, {"d": 1, "q": "Your director asks why the team should stop creating servers by hand in the cloud console and describe them as code instead. Which arguments are correct?", "c": "", "o": ["Manual changes in the console become impossible", "Cloud resources become cheaper", "Every change can be reviewed and traced in version control", "Nobody needs permissions on the cloud account any more", "The same environment can be built again in a repeatable way"], "r": [2, 4], "w": "Le code apporte la relecture, l'historique et la répétition. Il ne change ni les prix, ni les droits, et n'empêche pas quelqu'un de modifier la console : c'est la dérive, que le plan montre."}, {"d": 3, "q": "Run without a saved plan, terraform apply computes a new plan and asks for your approval before it changes anything.", "c": "", "o": ["True", "False"], "r": [0], "w": "Vrai. La question disparaît seulement avec -auto-approve, ou quand on applique un plan enregistré, déjà relu."}, {"d": 8, "q": "A contractor must be able to start plans in one workspace, to propose changes, but must never be able to apply them. Which workspace permission do you give to the contractor's team?", "c": "", "o": ["Read", "Write", "Plan", "Admin"], "r": [2], "w": "Read regarde seulement. Plan peut lancer des plans. Write peut aussi appliquer. Admin gère en plus les réglages. On donne le plus petit niveau qui suffit."}, {"d": 3, "q": "You review the plan below before an apply in production. What will happen to the server?", "c": "# aws_instance.web must be replaced\n-/+ resource \"aws_instance\" \"web\" {\n      ~ ami = \"ami-111\" -> \"ami-222\" # forces replacement\n    }\n\nPlan: 1 to add, 0 to change, 1 to destroy.", "o": ["The new one is created first, then the old one is destroyed", "A second server is added beside the first one", "It is destroyed, then a new one is created with the new image", "It is updated in place with the new image, without interruption"], "r": [2], "w": "-/+ se lit dans l'ordre : détruire, puis créer. Le commentaire « forces replacement » dit pourquoi. Avec create_before_destroy, le symbole serait +/-."}, {"d": 2, "q": "A colleague deletes .terraform.lock.hcl from the Git repository and says: terraform init creates it anyway. What is the risk?", "c": "", "o": ["The modules are deleted from the registry", "terraform init fails without this file", "Two people may end up with different provider versions", "The state is lost at the next init, and everything is recreated"], "r": [2], "w": "init recrée bien le fichier, mais avec les versions les plus récentes du moment. Sans fichier partagé, le collègue d'hier et le pipeline d'aujourd'hui peuvent tourner avec des providers différents."}];
+const D = ["", "Infrastructure as code", "Fondamentaux", "Workflow", "Configuration", "Modules", "State", "Maintenance : import, logs", "HCP Terraform"];
+const KEY = "examen-blanc-004-v1", MAX = 60 * 60000, GOAL = 38;
+const $ = i => document.getElementById(i);
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const isCode = s => /^(terraform [a-z]|[\[{]|\.\/|git::)/.test(s) || (/[._\/]/.test(s) && !/ /.test(s));
+const opt = s => `<span${isCode(s) ? ' class="mono"' : ""}>${esc(s)}</span>`;
+const dur = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const fresh = () => ({ v: 1, start: 0, end: 0, cur: 0, view: "start", ans: {}, flag: {}, t: {} });
+let S = fresh(), seen = 0, all = false;
+
+const sure = on => { $("sure").hidden = !on; $("b-reset").setAttribute("aria-expanded", on); };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const good = i => { const a = S.ans[i] || []; return a.length === Q[i].r.length && Q[i].r.every(x => a.includes(x)); };
+const full = i => (S.ans[i] || []).length === Q[i].r.length;
+const spend = () => { if (S.view === "q" && seen) S.t[S.cur] = (S.t[S.cur] || 0) + Math.min(Date.now(), S.start + MAX) - seen; seen = Date.now(); };
+
+const show = (view, focus = true) => {
+  S.view = view;
+  for (const v of ["start", "q", "end", "res"]) $("s-" + v).hidden = v !== view;
+  $("bar").hidden = view === "start"; sure(false);
+  ({ q: drawQ, end: drawEnd, res: drawRes, start() {} })[view]();
+  tick(); save();
+  if (focus) { scrollTo(0, 0); $("h-" + view).focus({ preventScroll: true }); }
+};
+const go = i => { spend(); S.cur = i; show("q"); };
+
+const map = id => { $(id).innerHTML = Q.map((q, i) => `<button data-i="${i}" class="${full(i) ? "done" : ""} ${S.flag[i] ? "flag" : ""}"${S.view === "q" && i === S.cur ? ' aria-current="true"' : ""} aria-label="Question ${i + 1}, ${full(i) ? "répondue" : "sans réponse complète"}${S.flag[i] ? ", à revoir" : ""}">${i + 1}</button>`).join(""); };
+const drawQ = () => {
+  const i = S.cur, q = Q[i], n = q.r.length, a = S.ans[i] || [];
+  $("where").textContent = `Question ${i + 1} sur ${Q.length}`;
+  $("h-q").textContent = q.q; $("h-q").lang = "en";
+  $("code").hidden = !q.c; $("code").textContent = q.c;
+  $("opts").innerHTML = `<legend lang="en">${n > 1 ? `Pick the ${n} correct responses below` : q.o.length === 2 ? "True or false" : "Pick the correct response below"}</legend>` +
+    q.o.map((o, k) => `<label class="o" lang="en"><input type="${n > 1 ? "checkbox" : "radio"}" name="q" id="o${k}" value="${k}"${a.includes(k) ? " checked" : ""}>${opt(o)}</label>`).join("") +
+    (n > 1 ? `<p class="lib num" id="count" role="status"></p>` : "");
+  count(); flag();
+  $("b-prev").disabled = i === 0;
+  $("b-next").textContent = i === Q.length - 1 ? "Terminer" : "Suivante";
+  map("map-q");
+};
+const count = () => { const n = Q[S.cur].r.length, a = (S.ans[S.cur] || []).length; if (n > 1) { $("count").textContent = `${a} choisie${a > 1 ? "s" : ""} sur ${n} demandées` + (a > n ? " : il y en a trop" : ""); $("count").classList.toggle("ambre", a > n); } };
+const flag = () => { const f = !!S.flag[S.cur]; $("b-flag").setAttribute("aria-pressed", f); $("b-flag").textContent = f ? "À revoir : marquée" : "À revoir"; };
+const drawEnd = () => {
+  const e = Q.filter((_, i) => !full(i)).length, f = Object.keys(S.flag).length;
+  $("where").textContent = "Relecture";
+  $("left").innerHTML = (e ? `<span class="ambre">${e} question${e > 1 ? "s" : ""} sans réponse complète.</span> Réponds toujours, même au hasard. ` : "Toutes les questions ont une réponse. ") +
+    (f ? `${f} marquée${f > 1 ? "s" : ""} à revoir. ` : "") + "Appuie sur un numéro pour y retourner.";
+  map("map-end");
+};
+const stats = () => { const ok = Q.filter((_, i) => good(i)).length;
+  const dom = D.map((n, d) => { const l = Q.map((q, i) => i).filter(i => Q[i].d === d); return { n, t: l.length, ok: l.filter(good).length }; }).slice(1);
+  return { ok, dom, used: Math.min(MAX, S.end - S.start) }; };
+const drawRes = () => {
+  const { ok, dom, used } = stats(), bad = Q.length - ok;
+  $("score").innerHTML = `<p><b>${ok}<small> / ${Q.length}</small></b><span class="lib">${Math.round(ok * 100 / Q.length)} % de bonnes réponses</span></p><p><b>${dur(used)}</b><span class="lib">sur 60 minutes</span></p>`;
+  $("verdict").innerHTML = (ok >= GOAL ? `<span class="maquis">Au-dessus de ton repère de 75 %.</span> Dimanche, revois seulement tes erreurs.` : `<span class="corail">Sous ton repère de 75 %.</span> Décide si tu gardes la date avant dimanche 27 décembre à 10h30, dernière limite pour être remboursé.`) + ` <span class="lib">HashiCorp ne publie pas la note de passage : 75 % est notre repère, pas le leur.</span>`;
+  $("doms").innerHTML = dom.map(x => `<div class="dom" style="--p:${x.ok * 100 / x.t}%"><span>${x.n}</span><span class="num">${x.ok} / ${x.t}</span><i></i></div>`).join("");
+  $("f-bad").textContent = `Ratées (${bad})`;
+  $("copied").textContent = ""; $("txt").hidden = true; $("where").textContent = "Copie rendue"; $("clock").textContent = "";
+  drawList();
+};
+const drawList = () => {
+  $("f-bad").setAttribute("aria-pressed", !all); $("f-all").setAttribute("aria-pressed", all);
+  const l = Q.map((q, i) => i).filter(i => all || !good(i));
+  $("list").innerHTML = l.map(i => { const q = Q[i], a = S.ans[i] || [];
+    return `<article><p class="lib num">Question ${i + 1} · ${D[q.d]} · ${good(i) ? '<span class="maquis">juste</span>' : a.length ? '<span class="corail">ratée</span>' : '<span class="corail">sans réponse</span>'}${S.flag[i] ? " · marquée à revoir" : ""}</p><h3 lang="en">${esc(q.q)}</h3>${q.c ? `<pre tabindex="0">${esc(q.c)}</pre>` : ""}<ul>` +
+      q.o.map((o, k) => { const r = q.r.includes(k), m = a.includes(k); return `<li class="${r ? "k ok" : m ? "k ko" : ""}"><span lang="en">${opt(o)}</span>${r ? `<em class="maquis">bonne réponse${m ? ", choisie" : a.length ? ", pas choisie" : ""}</em>` : m ? '<em class="corail">ta réponse, fausse</em>' : ""}</li>`; }).join("") +
+      `</ul><p>${esc(q.w)}</p></article>`; }).join("") || "<p>Aucune erreur.</p>";
+};
+const report = () => { const { ok, dom, used } = stats();
+  return [`Examen blanc Terraform : ${ok}/${Q.length} (${Math.round(ok * 100 / Q.length)} %) en ${dur(used)}`,
+    dom.map((x, i) => `D${i + 1} ${x.ok}/${x.t}`).join(" · "),
+    `Marquées à revoir : ${Object.keys(S.flag).map(i => +i + 1 + (good(i) ? " juste" : " ratée")).join(", ") || "aucune"}`, "Ratées :",
+    ...Q.map((q, i) => i).filter(i => !good(i)).map(i => `- Q${i + 1} (D${Q[i].d}, ${Math.round((S.t[i] || 0) / 1000)} s) ${Q[i].q}\n  choisi : ${(S.ans[i] || []).map(k => Q[i].o[k]).join(" + ") || "rien"}\n  juste : ${Q[i].r.map(k => Q[i].o[k]).join(" + ")}`)].join("\n"); };
+const finish = () => { spend(); S.end = Math.min(Date.now(), S.start + MAX); all = false; show("res"); };
+const tick = () => {
+  if (S.view !== "q" && S.view !== "end") return;
+  const left = S.start + MAX - Date.now();
+  if (left <= 0) return finish();
+  $("clock").innerHTML = (left < 300000 ? "<span>Il reste </span>" : "") + dur(left);
+  $("clock").classList.toggle("ambre", left < 300000);
+};
+
+$("b-start").onclick = () => { S = fresh(); S.start = seen = Date.now(); show("q"); };
+$("opts").onchange = () => { S.ans[S.cur] = [...document.querySelectorAll("#opts input:checked")].map(e => +e.value); count(); map("map-q"); save(); };
+$("b-flag").onclick = () => { if (S.flag[S.cur]) delete S.flag[S.cur]; else S.flag[S.cur] = 1; flag(); map("map-q"); save(); };
+$("b-prev").onclick = () => go(S.cur - 1);
+$("b-next").onclick = () => { if (S.cur < Q.length - 1) go(S.cur + 1); else { spend(); show("end"); } };
+for (const m of ["map-q", "map-end"]) $(m).onclick = e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); };
+$("b-back").onclick = () => go(S.cur);
+$("b-submit").onclick = finish;
+$("f-bad").onclick = () => { all = false; drawList(); };
+$("f-all").onclick = () => { all = true; drawList(); };
+$("b-copy").onclick = async () => { const t = report(); try { await navigator.clipboard.writeText(t); $("copied").textContent = "Copié. Colle-le dans la conversation."; } catch (e) { $("txt").hidden = false; $("txt").value = t; $("txt").select(); $("copied").textContent = "Copie refusée : sélectionne le texte ci-dessous."; } };
+$("b-reset").onclick = () => { sure($("sure").hidden); if (!$("sure").hidden) $("b-no").focus(); };
+$("b-no").onclick = () => { sure(false); $("b-reset").focus(); };
+$("b-yes").onclick = () => { S = fresh(); show("start"); };
+$("bar").onkeydown = e => { if (e.key === "Escape" && !$("sure").hidden) $("b-no").click(); };
+addEventListener("pagehide", () => { spend(); save(); });
+addEventListener("visibilitychange", () => { if (document.hidden) { spend(); save(); } else tick(); });
+addEventListener("claude:export", e => { if (S.view === "res") e.detail.setRows("#list", Q.map((q, i) => ({ Question: q.q, Domaine: D[q.d], Choisi: (S.ans[i] || []).map(k => q.o[k]).join(" + "), Juste: q.r.map(k => q.o[k]).join(" + "), Explication: q.w }))); });
+
+const start = d => {
+  let x = d && d.v === 1 ? d : null;
+  if (!x) try { x = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (x && x.v === 1) S = { ...fresh(), ...x };
+  seen = Date.now(); show(S.view, false); setInterval(tick, 500);
+};
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => S);
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+'use strict';
+// Les énigmes. En haut, la logique pure : chaque fonction plan* dit exactement ce que Terraform ferait. En bas, les objets du monde.
+
+// ---------- 1. Les câbles : le graphe de dépendances ----------
+const DONNE = { gen: 'du courant', fil: "de l'air pur", tur: 'du vent' }, BESOIN = { gen: [], fil: ['gen'], tur: ['gen', 'fil'] };
+function planAir(liens) {
+  const K = ['gen', 'fil', 'tur'], NOM = { gen: 'le Générateur', fil: 'le Filtre', tur: 'la Turbine' }, av = k => liens.filter(l => l[1] === k).map(l => l[0]), r = { lignes: [], err: [], ordre: [] };
+  let reste = [...K]; while (reste.length) { const p = reste.filter(k => av(k).every(a => !reste.includes(a))); if (!p.length) break; r.ordre.push(p); reste = reste.filter(k => !p.includes(k)) }
+  if (reste.length) r.err.push(`Cycle : ${reste.map(k => NOM[k]).join(', ')}. Chacun attend l'autre, personne ne peut commencer.`);
+  for (const k of K) { const m = BESOIN[k].filter(b => !av(k).includes(b)); if (m.length) r.err.push(`${NOM[k][0].toUpperCase() + NOM[k].slice(1)} a besoin ${m.map(b => ({ gen: 'de courant', fil: "d'air pur" })[b]).join(' et ')}, et aucun câble ne lui en apporte.`) }
+  if (!r.err.length) r.ordre.forEach((p, i) => p.forEach(k => r.lignes.push(['+', `${NOM[k]}${i ? `, après ${av(k).map(a => NOM[a]).join(' et ')}` : ', en premier'}`])));
+  r.ok = !r.err.length; r.n = [r.ok ? 3 : 0, 0, 0]; return r }
+
+// ---------- 2. Les bacs : numéros (count) contre noms (for_each + moved) ----------
+const BACS = ['algue', 'rouille', 'lotus', 'perle'];
+/** plaques : {numéro de bac: nom posé dessus} ; retire : {nom: 1} pour ce qui est rayé de la liste. */
+function planEau(plaques, retire) {
+  const r = { lignes: [], err: [], n: [0, 0, 0], perdus: [] }, liste = BACS.filter(b => !retire[b]), noms = Object.keys(plaques).length > 0;
+  const perd = c => { if (c !== 'rouille') r.perdus.push(c) }, rempl = (ad, a, b) => { r.lignes.push(['-/+', `bac[${ad}] : ${a} remplacé par ${b}`]); r.n[0]++; r.n[2]++; perd(a) }, det = (ad, a) => { r.lignes.push(['-', `bac[${ad}] : ${a}`]); r.n[2]++; perd(a) };
+  if (!noms) BACS.forEach((c, i) => { if (i >= liste.length) det(i, c); else if (liste[i] !== c) rempl(i, c, liste[i]) });
+  else { const pris = new Set(Object.values(plaques)); BACS.forEach((c, i) => { const p = plaques[i]; if (!p) det(i, c); else { r.lignes.push(['>', `bac[${i}] s'appelle maintenant bac["${p}"]`]); if (retire[p]) det(`"${p}"`, c); else if (p !== c) rempl(`"${p}"`, c, p) } }); for (const n of liste) if (!pris.has(n)) { r.lignes.push(['+', `bac["${n}"] : nouveau, à faire pousser de zéro`]); r.n[0]++ } }
+  if (!r.lignes.length) r.lignes.push(['=', 'Rien à changer dans les bacs.']); r.malade = !retire.rouille; r.ok = !r.perdus.length && !r.malade && !retireSain(retire); return r }
+const retireSain = r => BACS.some(b => b !== 'rouille' && r[b]);
+
+// ---------- 3. La dérive : remettre, ou accepter ----------
+const ECARTS = { vitesse: { reg: '3', ter: '9', bon: 0, vu: "Le Filtre vibre et siffle. À cette vitesse, il ne tiendra pas la nuit." }, trappe: { reg: 'fermée', ter: 'ouverte', bon: 1, vu: "De minuscules traces de mousse entrent et sortent par là. Quelqu'un fredonne à l'intérieur." }, grille: { reg: 'propre', ter: 'bouchée', bon: 0, vu: "Une croûte verte recouvre tout. C'est collant, et ça grignote le métal." } };
+function planDerive(choix) { const r = { lignes: [], err: [], n: [0, 0, 0], faux: [] };
+  for (const k in ECARTS) { const e = ECARTS[k]; if (choix[k]) r.lignes.push(['=', `${k} : ${e.ter}, on l'écrit dans le plan et dans le Registre`]); else { r.lignes.push(['~', `${k} : ${e.ter} redevient ${e.reg}`]); r.n[1]++ } if ((choix[k] || 0) !== e.bon) r.faux.push(k) } r.ok = !r.faux.length; return r }
+
+// ---------- 4. Les sceaux : lifecycle ----------
+const SCEAUX = { neuf: ["Le neuf d'abord", 'create_before_destroy'], garde: ['Intouchable', 'prevent_destroy'], oubli: ['Ne regarde pas', 'ignore_changes'] };
+/** pose : {lampe|serre|chene: sceau} */
+function planForet(pose) { const r = { lignes: [], err: [], n: [2, 0, 0], faux: [] }, { lampe: l, serre: s, chene: c } = pose;
+  r.lignes.push(['+', 'le Sol vivant'], ['+', "l'Arrosage"], ['+', 'la Canopée']); r.n[0] = 3;
+  if (l === 'garde') { r.err.push("La Lampe doit être remplacée, mais son sceau Intouchable interdit de détruire l'ancienne."); r.faux.push('lampe') } else if (l === 'oubli') { r.lignes.push(['=', "la Lampe : changement ignoré, l'ancienne reste en place"]); r.faux.push('ignore') } else { r.lignes.push(l === 'neuf' ? ['+/-', "la Lampe : la neuve s'allume, puis l'ancienne s'éteint"] : ['-/+', "la Lampe : l'ancienne s'éteint, puis la neuve arrive (une nuit de noir)"]); r.n[0]++; r.n[2]++; if (l !== 'neuf') r.faux.push('noir') }
+  if (s === 'oubli') r.lignes.push(['=', 'la Serre : la hauteur des pousses est ignorée']); else { r.lignes.push(['~', 'la Serre : hauteur 40 cm ramenée à 5 cm (coupe les pousses)']); r.n[1]++; r.faux.push('coupe') }
+  if (c === 'garde') r.lignes.push(['=', 'le Vieux Chêne : aucun plan ne pourra le détruire']); else { r.lignes.push(['?', 'le Vieux Chêne : aucune protection']); r.faux.push('chene') }
+  r.ok = !r.err.length && !r.faux.length; return r }
+
+// ---------- 5. Le verrou : l'ordre du destroy ----------
+const GESTES = ['foret', 'eau', 'air'];
+
+// ---------- 6. Les lanternes : décrire le résultat, puis réappliquer sans rien changer ----------
+const LANT = ['nord', 'est', 'sud'];
+function planLant(voulu, reel) { const r = { lignes: [], err: [], n: [0, 0, 0] }; for (const l of LANT) if (!!voulu[l] !== !!reel[l]) { r.lignes.push(['~', `lanterne ${l} : ${reel[l] ? 'allumée' : 'éteinte'} devient ${voulu[l] ? 'allumée' : 'éteinte'}`]); r.n[1]++ } if (!r.lignes.length) r.lignes.push(['=', 'Rien à changer : le terrain correspond déjà à ce qui est écrit.']); r.ok = LANT.every(l => voulu[l]); return r }
+
+// ---------- 7. Les assortiments : porter chaque objet au bon endroit ----------
+const num = v => v.split('.').map(Number), cmp = (a, b) => { const x = num(a), y = num(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0 };
+/** Vrai sens des contraintes de version : ~> laisse bouger seulement le dernier nombre écrit. */
+function accepte(c, v) { const [op, b] = c.split(' '); if (cmp(v, b) < 0) return false; if (op === '>=') return true; const h = num(b).slice(0, -1); h[h.length - 1]++; return cmp(v, h.join('.')) < 0 }
+const VERS = ['2.0.4', '2.1.7', '2.9.3', '3.0.0'];
+const meilleure = c => VERS.filter(v => accepte(c, v)).sort(cmp).pop();
+const IDS = { 'm-7f3': 'Boulette', 'm-2c9': 'Lichen', 'm-b41': 'Pli' }, NID = { colline: ['Boulette', "le terrier dans les montagnes, là où souffle le vent"], ile: ['Lichen', "le terrier entouré d'eau de tous les côtés"], racines: ['Pli', "le terrier sous les arbres, avec un plafond qui descend"] };
+const LOIS = { terrier: ['hard-mandatory', "Personne ne détruit un terrier. Même pas un chef, même pas une fois."], sieste: ['soft-mandatory', "Pas de chantier pendant la sieste, sauf si un responsable l'autorise."], fleurs: ['advisory', "Ce serait gentil de planter des fleurs. On prévient, c'est tout."] };
+const ASSORT = {
+  vers: { items: VERS, places: ['~> 2.1', '~> 2.1.0', '>= 2.1'], bon: (p, i) => meilleure(p) === i, dit: (p, i) => !i ? `version = "${p}"` : !accepte(p, i) ? `${i} : hors de la contrainte ${p}` : meilleure(p) === i ? `${i} : la plus récente permise` : `${i} : permise, mais init prendrait plus récent` },
+  imp: { items: Object.keys(IDS), places: Object.keys(NID), bon: (p, i) => IDS[i] === NID[p][0], dit: (p, i) => !i ? NID[p][1] : IDS[i] === NID[p][0] ? '1 à importer, 0 à modifier' : `1 à importer, 1 à modifier : ${IDS[i]} deviendrait ${NID[p][0]} !` },
+  loi: { items: ['advisory', 'hard-mandatory', 'soft-mandatory'], places: Object.keys(LOIS), bon: (p, i) => LOIS[p][0] === i, dit: (p, i) => i && LOIS[p][0] !== i ? { advisory: "Trop doux : on serait prévenu, et le chantier passerait quand même.", 'soft-mandatory': LOIS[p][0] === 'advisory' ? "Trop dur pour un simple conseil." : "Un responsable pourrait passer outre.", 'hard-mandatory': "Trop dur : plus personne ne pourrait passer outre." }[i] : LOIS[p][1] },
+  mod: { items: ['profondeur = 12', 'couleur = "bleu"', 'debit = 40'], places: ['puits.profondeur', 'serre.eau'], bon: (p, i) => (p === 'serre.eau' ? 'debit = 40' : 'profondeur = 12') === i, dit: (p, i) => !i ? (p === 'serre.eau' ? 'variable "eau" : un nombre' : 'variable "profondeur" : un nombre') : ASSORT.mod.bon(p, i) ? 'Valeur reçue' : i.startsWith('couleur') ? 'Refusé : il attend un nombre' : p === 'serre.eau' ? 'Une profondeur, ce n\'est pas de l\'eau : la Serre reste sèche' : 'Le puits attend une profondeur, pas un débit' } };
+const complet = (id, poses) => ASSORT[id].places.every(p => poses[p] && ASSORT[id].bon(p, poses[p]));
+
+// ---------- Indices, du plus vague au plus net ----------
+const INDICES = {
+  lant: ["Tu peux allumer les lanternes à la main. Mais compte combien de temps elles tiennent.", "Au pupitre, n'écris pas les gestes à faire. Écris le résultat que tu veux.", "Mets les trois lanternes sur « allumée », applique, puis applique une deuxième fois."],
+  vers: ["Chaque prise accepte plusieurs noyaux, et init choisit toujours le plus récent permis.", "Le signe ~> ne laisse bouger que le dernier nombre écrit. ~> 2.1 s'arrête avant 3.0 ; ~> 2.1.0 s'arrête avant 2.2.", "~> 2.1 prend 2.9.3. ~> 2.1.0 prend 2.1.7. >= 2.1 prend 3.0.0."],
+  mod: ["Un module est fermé. On lui donne des valeurs par ses variables, on en reçoit par ses outputs.", "Ce qui flotte derrière la vitre n'est pas un output : tu ne peux pas le prendre. Nourris d'abord le puits.", "Porte profondeur = 12 au puits, puis porte le debit qui en sort jusqu'à la serre."],
+  imp: ["Chaque Moussu t'a dit où il habite. Chaque nid décrit un endroit.", "Si le plan veut modifier quelqu'un, c'est que l'étiquette est sur le mauvais nid. Un bon import ne change rien.", "m-7f3 sur la colline, m-2c9 sur l'île, m-b41 dans les racines."],
+  loi: ["Demande-toi qui a le droit de passer outre : tout le monde, un responsable, ou personne.", "advisory prévient. soft-mandatory bloque, sauf si un responsable passe outre. hard-mandatory bloque toujours.", "hard-mandatory pour les terriers, soft-mandatory pour la sieste, advisory pour les fleurs."],
+  air: ["Approche-toi de chaque machine : elle dit ce qu'elle donne et ce dont elle a besoin.", "Un câble part de la machine qui donne et arrive à celle qui a besoin. Le Générateur n'attend personne.", "Il faut trois câbles : Générateur vers Filtre, Générateur vers Turbine, Filtre vers Turbine."],
+  eau: ["Raye la rouille et regarde le plan sans l'appliquer. Pourquoi veut-il toucher aux bacs d'à côté ?", "Avec des numéros, si le bac 1 s'en va, le 2 devient le 1 et le 3 devient le 2. Tout le monde se décale. Un nom, lui, ne se décale pas.", "Pose chaque plaque sur la plante qui porte ce nom, raye la rouille, puis applique. Si tout est emmêlé, « Tout remettre » te rend les plaques."],
+  derive: ["Tout écart n'est pas une panne. Observe bien chacun des trois boîtiers.", "Deux écarts abîment le Filtre. Le troisième rend service à quelqu'un.", "Remets la vitesse et la grille comme dans le plan. Accepte la trappe ouverte."],
+  foret: ["Lis le plan ligne par ligne, et demande-toi ce que chaque ligne ferait à une plante.", "La Lampe ne doit jamais s'éteindre. Les pousses grandissent toutes seules. Le Chêne ne doit jamais disparaître.", "Le neuf d'abord sur la Lampe, Ne regarde pas sur la Serre, Intouchable sur le Chêne."],
+  verrou: ["Un verrou protège quelqu'un qui écrit. Avant de forcer, vérifie que plus personne n'écrit.", "Lis le dernier journal de Sol, près du pont de lianes. Dans quel ordre as-tu rallumé la planète ? Sol a fait l'inverse.", "Parle au petit robot jusqu'à ce qu'il s'arrête. Puis touche les stèles : Forêt, Eau, Air."] };
+
+// ---------- Où sont les objets ----------
+const pl = (x, y, o = {}) => ({ x: (x + .5) * T, y: (y + .5) * T, ...o });
+const PUP = { air: pl(20, 27), eau: pl(76, 28), foret: pl(28, 60) };
+const OBAC = BACS.map((c, i) => pl(75.7 + i * 2.7, 24, { c, i })), OPLAQ = ['perle', 'algue', 'rouille', 'lotus'].map((n, i) => pl(80 + i * 1.6, 28.9 - (i % 2) * .85, { n }));
+const OECART = Object.keys(ECARTS).map((k, i) => pl(11.4 + i * 2.6, 22.6, { k })), OSCEAU = Object.keys(SCEAUX).map((n, i) => pl(16.2, 59.6 + i * 2.2, { n })), CHENE = pl(20, 56.4);
+const STELE = [['eau', 45], ['foret', 50], ['air', 55]].map(([n, x]) => pl(x, n === 'foret' ? 15 : 13.4, { n })), ZERO = pl(56.5, 9), OVERROU = pl(50, 10.4, { ouvert: 0, choc: 0, vx: 0, vy: 1, poings: [] });
+OVERROU.poings = [-1, 1].map(s => ({ x: OVERROU.x + s * 92, y: OVERROU.y + 16, h: 0 }));
+// Assortiments : où sont les objets et leurs places
+const lieu = (id, items, places) => ({ items: Object.fromEntries(ASSORT[id].items.map((n, i) => [n, pl(...items[i], { n })])), places: Object.fromEntries(ASSORT[id].places.map((n, i) => [n, pl(...places[i], { n })])) });
+const LIEUA = {
+  vers: lieu('vers', [[63.2, 61.2], [65.2, 61.6], [67.2, 61.6], [69.2, 61]], [[63.6, 58.9], [65.7, 58.9], [67.8, 59]]),
+  mod: lieu('mod', [[48.6, 47], [51.4, 46.4], [45.6, 47.2]], [[42.6, 47.2], [56, 46.6]]),
+  imp: lieu('imp', [[45.2, 7], [45.4, 9.2], [45.2, 11.4]], [[41.8, 8], [41.6, 11], [42.4, 14]]),
+  loi: lieu('loi', [[53.2, 15.4], [53.2, 17.4], [56.6, 16.8]], [[58, 11], [58, 12.9], [57.4, 14.8]]) };
+const PUITS = pl(44, 45), SERRE = pl(56, 44.4), OLANT = { nord: pl(44, 59.4), est: pl(57, 60), sud: pl(53, 66) }; PUP.lant = pl(51, 59.4);
+const PLACES = [PUITS, SERRE, ...Object.values(OLANT), ...Object.values(LIEUA).flatMap(l => [...Object.values(l.items), ...Object.values(l.places)]), ...Object.values(PUP), ...OBAC, ...OPLAQ, ...OECART, ...OSCEAU, CHENE, ...STELE, ZERO, OVERROU];
+
+// ---------- Dessins ----------
+const MONO = '"Roboto Mono",Consolas,monospace';
+function carton(x, y, t, c = CB, f = 15) { g.font = `700 ${f}px ${MONO}`; const w = g.measureText(t).width + 14; rr(x - w / 2, y - 12, w, 23, 6, '#17242e'); g.fillStyle = c; g.textAlign = 'center'; g.fillText(t, x, y + 5); g.textAlign = 'left' }
+function pupitreD(t, on) { ombre(0, 1, 26); rr(-6, -26, 12, 28, 3, '#5b5766'); rr(-16, -4, 32, 8, 4, '#4b4857'); poly([[-28, -26], [28, -26], [23, -54], [-23, -54]], '#17242e'); poly([[-24, -29], [24, -29], [20, -51], [-20, -51]], on ? '#1f4a4f' : '#2b3540'); if (on) { lueur(0, -40, 46, '#7ff0d2', .35 + sin(t * 3) * .1); [['+', '#7ff0d2', 24], ['~', '#ffc93c', 16], ['-', '#ff8b7a', 20]].forEach(([s, c, w], i) => { rr(-16, -48 + i * 6.4, 4, 3, 1, c); rr(-9, -48 + i * 6.4, w, 3, 1, c) }) } }
+function plante(c, t) { if (c === 'algue') for (let i = -2; i < 3; i++) trait([[i * 6, 0], [i * 6 + sin(t * 2 + i) * 4, -12], [i * 6 + sin(t * 2 + i + 1) * 5, -22 - (i % 2 ? 4 : 0)]], 4.5, i % 2 ? '#4fae6b' : '#83d07a');
+  if (c === 'rouille') { for (let i = 0; i < 9; i++) { const a = Math.PI + i / 8 * Math.PI; trait([[0, -6], [cos(a) * 20, -6 + sin(a) * (18 + sin(t * 5 + i) * 2)]], 4, '#8f3d1c') } ell(0, -8, 12, 10, 0, '#c65a26'); ell(-3, -10, 3, 3, 0, '#5a230f'); ell(5, -6, 2.4, 2.4, 0, '#5a230f'); for (let i = 0; i < 3; i++) { const u = (t * .5 + i / 3) % 1; ell(-10 + i * 10, -14 - u * 16, 2.5, 2.5, 0, `rgba(230,140,70,${1 - u})`) } }
+  if (c === 'lotus') { for (const [a, k] of [[-1.1, '#d9708f'], [1.1, '#d9708f'], [-.55, '#f29ab1'], [.55, '#f29ab1'], [0, '#ffc4d1']]) { g.save(); g.translate(0, -3); g.rotate(a + sin(t * 1.5) * .04); ell(0, -11, 5.5, 12, 0, k); g.restore() } ell(0, -4, 5, 3.5, 0, '#ffd45e') }
+  if (c === 'perle') { ell(0, -3, 17, 6, 0, '#a99bc0'); g.fillStyle = '#d5c9e4'; g.beginPath(); g.arc(0, -5, 17, Math.PI, TAU); g.fill(); for (let i = -2; i < 3; i++) trait([[0, -5], [i * 7, -19 + Math.abs(i) * 3]], 1.6, '#a99bc0'); lueur(0, -5, 18, '#ffffff', .5 + sin(t * 3) * .2); ell(0, -5, 6, 6, 0, '#fff') } }
+function bacD(o, t, etiqu, raye, vide) { ombre(0, 2, 36); rr(-32, -10, 64, 14, 5, '#5b5766'); rr(-29, -52, 58, 46, 9, vide ? 'rgba(200,230,235,.2)' : o.c === 'rouille' ? 'rgba(196,140,84,.62)' : 'rgba(92,190,212,.6)'); if (!vide) en(0, -11, () => plante(o.c, t), 1.15); g.strokeStyle = 'rgba(244,252,255,.9)'; g.lineWidth = 2.6; g.beginPath(); g.roundRect(-29, -54, 58, 48, 9); g.stroke(); trait([[-22, -46], [-22, -26]], 3, 'rgba(255,255,255,.6)'); if (!vide) carton(0, 2, etiqu, /^\[/.test(etiqu) ? '#cfc9d6' : '#7ff0d2'); if (raye) { trait([[-22, -46], [22, -14]], 6, '#ff5a4f'); trait([[22, -46], [-22, -14]], 6, '#ff5a4f') } }
+function plaqueD(n, t) { ombre(0, 2, 22); carton(0, -10 + sin(t * 3 + n.length) * 2, n, '#7ff0d2') }
+function sceauD(n, t, s = 1) { const c = { neuf: '#7ff0d2', garde: '#ff8b7a', oubli: '#c7b2f5' }[n]; g.save(); g.scale(s, s); lueur(0, -16, 30, c, .45); ell(0, -16, 16, 16, 0, '#17242e'); g.strokeStyle = c; g.lineWidth = 3; g.beginPath(); g.arc(0, -16, 14.5, 0, 7); g.stroke();
+  if (n === 'neuf') { trait([[-6, -16], [6, -16]], 3.4, c); trait([[0, -22], [0, -10]], 3.4, c) } if (n === 'garde') { g.fillStyle = c; g.beginPath(); g.moveTo(-7, -23); g.lineTo(7, -23); g.lineTo(7, -15); g.quadraticCurveTo(5, -9, 0, -7); g.quadraticCurveTo(-5, -9, -7, -15); g.fill() } if (n === 'oubli') { g.lineWidth = 3; g.beginPath(); g.arc(0, -19, 8, .4, 2.74); g.stroke(); for (const x of [-6, 0, 6]) trait([[x, -11 + (x ? -1 : 0)], [x * 1.3, -7]], 2.4, c) } g.restore() }
+function ecartD(k, t, fini, acc) { ombre(0, 1, 20); trait([[0, 0], [0, -16]], 6, '#5b5766'); rr(-21, -52, 42, 38, 7, '#4b4857'); rr(-18, -49, 36, 32, 5, '#77748a'); const c = fini ? '#7ff0d2' : V1;
+  if (k === 'vitesse') { ell(0, -31, 12, 12, 0, '#17242e'); const a = fini ? -2.4 : -.4 + sin(t * 34) * .14; trait([[0, -31], [cos(a) * 9, -31 + sin(a) * 9]], 3, c) } if (k === 'trappe') { rr(-11, -45, 22, 24, 4, '#17242e'); if (acc || !fini) { rr(9, -45, 6, 24, 2, '#b9b6c6'); for (const q of [-4, 4]) ell(q, -32 + sin(t * 2) * 1.5, 2, (t % 3 < .15) ? .4 : 2.4, 0, '#8fbf6a') } else rr(-9, -43, 18, 20, 3, '#b9b6c6') } if (k === 'grille') { for (let i = 0; i < 4; i++) rr(-12, -46 + i * 7, 24, 3.6, 1.5, '#17242e'); if (!fini) for (let i = 0; i < 6; i++) ell(-10 + i * 4.3, -42 + (i * 7) % 20, 5 + sin(t * 3 + i), 5, 0, i % 2 ? V1 : V2) } }
+function cheneD(t, garde) { ombre(4, 2, 54); trait([[0, 0], [-3, -40]], 26, '#6b4a38'); trait([[-4, -30], [-30, -62]], 11, '#6b4a38'); trait([[2, -34], [32, -64]], 11, '#6b4a38'); trait([[-9, 0], [-22, 5]], 9, '#6b4a38'); trait([[9, 0], [22, 4]], 9, '#6b4a38'); const b = sin(t) * 2; for (const [x, y, r, c] of [[-36, -72, 26, '#557a3c'], [36, -74, 26, '#557a3c'], [0, -72, 32, '#557a3c'], [-20 + b, -92, 28, '#719a48'], [20 + b, -94, 27, '#719a48'], [b, -108, 24, '#8fb85a'], [-10 + b, -114, 12, '#abd06f']]) ell(x, y, r, r * .9, 0, c); ell(-2, -22, 8, 10, 0, '#33231c'); for (const q of [-4, 1]) ell(q, -23, 1.6, t % 3.4 < .14 ? .3 : 2.2, 0, '#ffe9a8') }
+const GLY = { air: (c) => { for (let i = 0; i < 3; i++) { g.strokeStyle = c; g.lineWidth = 3.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(-12, -46 + i * 8); g.quadraticCurveTo(-4, -52 + i * 8, 2, -46 + i * 8); g.quadraticCurveTo(8, -41 + i * 8, 13, -46 + i * 8); g.stroke() } }, eau: (c) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, -54); g.bezierCurveTo(14, -38, 12, -26, 0, -26); g.bezierCurveTo(-12, -26, -14, -38, 0, -54); g.fill() }, foret: (c) => { poly([[0, -56], [12, -38], [-12, -38]], c); poly([[0, -47], [14, -29], [-14, -29]], c); rr(-2.5, -30, 5, 7, 1, c) } };
+function steleD(n, on) { ombre(0, 2, 27); rr(-24, -8, 48, 13, 5, '#5d5563'); rr(-20, -64, 40, 60, 12, '#746a7a'); rr(-20, -64, 33, 58, 12, '#8d8391'); if (on) lueur(0, -40, 44, '#7ff0d2', .7); GLY[n](on ? '#7ff0d2' : '#4a4252') }
+function zeroD(t, ecrit) { ombre(0, 2, 18); rr(18, -30, 34, 30, 5, '#5b5766'); rr(21, -27, 28, 16, 3, ecrit ? '#7a2f22' : '#2b3540'); if (ecrit) for (let i = 0; i < 3; i++) rr(24, -24 + i * 4.6, 4 + ((t * 14 + i * 7) % 18), 2, 1, '#ff8b7a'); en(0, 0, () => provi(ecrit ? t : 0, ecrit ? -1 : 0, 1), .92); trait([[-8, -40], [-2, -34], [-6, -28]], 2, '#2f6677'); if (ecrit) trait([[12, -24], [20 + sin(t * 18) * 5, -18]], 3.5, '#7b8296') }
+function lanterneD(t, on) { ombre(0, 1, 17); trait([[0, 0], [0, -44]], 6, '#5b5766'); trait([[0, -44], [14, -52]], 4, '#5b5766'); if (on) lueur(14, -38, 74, '#ffd45e', .75 + sin(t * 9) * .08); rr(5, -52, 18, 5, 2, '#4b4857'); rr(6, -47, 16, 20, 5, on ? '#ffe9a8' : '#3a4450'); if (on) ell(14, -36 + sin(t * 12), 4, 6.5, 0, '#ff9d3c') }
+function socleD(t, plein, bon, c = '#a9f4f2') { ombre(0, 1, 27); rr(-24, -9, 48, 13, 6, '#4b4857'); rr(-24, -14, 48, 12, 6, bon ? '#3f8c7c' : '#77748a'); g.strokeStyle = bon ? '#7ff0d2' : plein ? '#ff8b7a' : c; g.lineWidth = 2.4; g.setLineDash(plein ? [] : [5, 5]); g.beginPath(); g.ellipse(0, -9, 17, 5, 0, 0, 7); g.stroke(); g.setLineDash([]) }
+function noyauD(id, n, t) { const y = -30 + sin(t * 2.4 + n.length * 2) * 2.5; if (id === 'vers') { lueur(0, y, 28, '#85b7eb', .5); poly([[0, y - 17], [15, y - 8], [15, y + 9], [0, y + 18], [-15, y + 9], [-15, y - 8]], '#2f6f9c'); poly([[0, y - 17], [15, y - 8], [0, y], [-15, y - 8]], '#a5d0f2'); poly([[-15, y - 8], [0, y], [0, y + 18], [-15, y + 9]], '#5a9fd0') } else if (id === 'mod') { const c = n[0] === 'd' ? '#5fc7e0' : n[0] === 'c' ? '#8c7bd0' : '#f0b43c'; lueur(0, y, 30, c, .6); ell(0, y, 13, 13, 0, c); ell(-4, y - 4, 4.5, 4, 0, '#fff8') } else if (id === 'imp') { rr(-15, y - 11, 30, 22, 5, '#d8c3a5'); ell(-9, y, 2.6, 2.6, 0, '#17242e'); trait([[-9, y], [-18, y - 12]], 2, '#8f674c'); for (let i = 0; i < 3; i++) rr(-3, y - 6 + i * 5, 14 - i * 3, 2, 1, '#8f674c') } else sceauD({ advisory: 'neuf', 'soft-mandatory': 'oubli', 'hard-mandatory': 'garde' }[n], t); carton(0, 4, n, CB, 13) }
+function verriereD(quoi, t, on) { ombre(0, 4, 62); rr(-56, -10, 112, 18, 8, '#4b4857'); g.fillStyle = 'rgba(176,228,236,.34)'; g.beginPath(); g.arc(0, -10, 52, Math.PI, TAU); g.fill(); if (quoi === 'puits') { trait([[-12, -10], [0, -46], [12, -10]], 4, '#b9b6c6'); rr(-3, -36 + (on ? sin(t * 6) * 5 : 0), 6, 26, 3, OR); en(24, -24 + sin(t * 2) * 3, () => { lueur(0, 0, 20, '#ff8b7a', .6); ell(0, 0, 8, 8, 0, '#ff8b7a') }) } else for (const x of [-26, -9, 9, 26]) { const h = on ? 26 + sin(t * 2 + x) * 2 : 7; trait([[x, -10], [x + (on ? 0 : 4), -10 - h]], 3, on ? '#5d9441' : '#a08a5a'); if (on) ell(x, -12 - h, 7, 6, 0, x % 2 ? '#f7a8b8' : '#ffd45e') } g.strokeStyle = CB; g.lineWidth = 3.4; g.beginPath(); g.arc(0, -10, 52, Math.PI, TAU); g.stroke(); g.beginPath(); g.ellipse(0, -10, 20, 52, 0, Math.PI, TAU); g.stroke(); carton(0, 4, quoi === 'puits' ? 'module.puits' : 'module.serre', '#7ff0d2', 13) }
+
+// ---------- Le carnet : une page par mini-jeu, avec le vrai Terraform ----------
+const CARNET = {
+  lant: [1, "Écrire le résultat", "On décrit l'état voulu, pas les gestes. Appliquer deux fois ne change rien la deuxième fois : c'est l'idempotence.", 'resource "lanterne" "nord" {\n  allumee = true\n}\n\nNo changes. Your infrastructure\nmatches the configuration.'],
+  vers: [2, "Les noyaux de Provi", "terraform init installe la version la plus récente permise par la contrainte, puis la fige dans .terraform.lock.hcl.", '~> 2.1     de 2.1 à 3.0 exclu\n~> 2.1.0   de 2.1.0 à 2.2 exclu\n>= 2.1     2.1 ou plus, sans plafond'],
+  air: [3, "Le plan, puis l'apply", "Le plan montre sans rien toucher. Les références entre ressources forment un graphe, et Terraform en déduit l'ordre. Une boucle est une erreur.", 'terraform init\nterraform validate\nterraform plan\nterraform apply'],
+  eau: [4, "Des noms plutôt que des numéros", "Avec count, retirer un élément du milieu décale tous les suivants. Avec for_each, chacun garde sa clé. Un bloc moved change l'adresse sans rien détruire.", 'moved {\n  from = bac[2]\n  to   = bac["lotus"]\n}'],
+  derive: [6, "La dérive", "Le terrain a changé en dehors de Terraform. Soit on applique pour revenir au plan, soit on accepte : on met le code à jour, et -refresh-only aligne le Registre.", 'terraform plan -refresh-only\nterraform apply -refresh-only'],
+  mod: [5, "Les modules", "Un module est une boîte fermée. Les variables entrent, les outputs sortent. Le reste est invisible de l'extérieur.", 'module "serre" {\n  source = "./serre"\n  eau    = module.puits.debit\n}'],
+  foret: [4, "Les sceaux du lifecycle", "Trois consignes pour les remplacements et les changements. Avec prevent_destroy, un plan qui veut détruire s'arrête en erreur.", 'lifecycle {\n  create_before_destroy = true\n  prevent_destroy       = true\n  ignore_changes        = [hauteur]\n}'],
+  verrou: [6, "Le verrou du Registre", "Un verrou empêche deux écritures en même temps. S'il est resté posé et que plus personne n'écrit, on le libère avec son identifiant. Un destroy se fait dans l'ordre inverse des dépendances.", 'terraform force-unlock LOCK_ID'],
+  imp: [7, "Importer ce qui existait déjà", "L'import inscrit au Registre un objet réel, sans le recréer. Après un bon import, le plan ne propose aucun changement.", 'import {\n  to = moussu.ile\n  id = "m-2c9"\n}'],
+  loi: [8, "Les lois de Terra-4", "Dans HCP Terraform, les policies sont vérifiées entre le plan et l'apply. Trois niveaux avec Sentinel.", 'advisory         prévient\nsoft-mandatory   bloque, contournable\nhard-mandatory   bloque toujours'] };
+const DOMAINES = ['', "L'infrastructure écrite", 'Les fondamentaux', 'Le workflow', 'La configuration', 'Les modules', 'Le state', 'La maintenance', 'HCP Terraform'];
