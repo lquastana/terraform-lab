@@ -1,5 +1,7 @@
 # Terraform Associate (004) — Progress
 
+> ✅ **Passed on 2026-12-28** — HashiCorp Certified: Terraform Associate (004).
+
 - **Target:** HashiCorp Certified: Terraform Associate **(004)** — exam week of **2026-12-15** (delivered by Certiverse).
 - **Note:** 003 was retired on 2026-01-07. The 004 exam tests **Terraform 1.12**; this lab runs **1.16.6**.
 - **Cadence:** Tue & Wed 06:45–07:45 · Sun 10:00–12:00 · occasional 2 h block on a day off. One `.tf` file (or module) committed per session.
